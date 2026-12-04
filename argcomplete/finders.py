@@ -24,7 +24,9 @@ safe_actions = {
     argparse._StoreFalseAction,
     argparse._AppendAction,
     argparse._AppendConstAction,
+    argparse._ExtendAction,
     argparse._CountAction,
+    argparse.BooleanOptionalAction,
 }
 
 
@@ -679,7 +681,7 @@ class ExclusiveCompletionFinder(CompletionFinder):
         if not CompletionFinder._action_allowed(action, parser):
             return False
 
-        append_classes = (argparse._AppendAction, argparse._AppendConstAction)
+        append_classes = (argparse._AppendAction, argparse._AppendConstAction, argparse._ExtendAction)
         if action._orig_class in append_classes:
             return True
 

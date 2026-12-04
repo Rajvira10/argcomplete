@@ -1151,6 +1151,36 @@ class TestArgcomplete(unittest.TestCase):
         for cmd, output in expected_outputs:
             self.assertEqual(set(self.run_completer(parser, cmd, completer=completer)), set(output))
 
+    def test_exclusive_class_extend(self):
+        parser = ArgumentParser(add_help=False)
+        parser.add_argument("--tag", action="extend", nargs="+", choices=["a", "b"])
+        parser.add_argument("--baz", choices=["baz1", "baz2"])
+
+        completer = ExclusiveCompletionFinder(parser, always_complete_options=True)
+
+        expected_outputs = (
+            ("prog --tag a --baz baz1 ", ["--tag "]),
+            ("prog --baz baz1 --tag a --", ["--tag "]),
+        )
+
+        for cmd, output in expected_outputs:
+            self.assertEqual(set(self.run_completer(parser, cmd, completer=completer)), set(output))
+
+    def test_builtin_actions_update_parsed_args(self):
+        def complete_name(parsed_args, **kwargs):
+            return [f"{'+'.join(parsed_args.tag or ['none'])}-{parsed_args.color}"]
+
+        parser = ArgumentParser(add_help=False)
+        parser.add_argument("--tag", action="extend", nargs="+")
+        parser.add_argument("--color", action=argparse.BooleanOptionalAction)
+        parser.add_argument("--name").completer = complete_name
+
+        self.assertEqual(
+            self.run_completer(parser, "prog --tag a b --tag c --no-color --name "),
+            ["a+b+c-False "],
+        )
+        self.assertEqual(self.run_completer(parser, "prog --color --name "), ["none-True "])
+
     def test_escape_special_chars(self):
         def make_parser():
             parser = ArgumentParser(add_help=False)
